@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صح أم خطأ – الفأر والجرذ</title>
+
+<style>
+html, body { width:100%; height:100%; }
+body{
+  margin:0;
+  font-family:"Noto Kufi Arabic", sans-serif;
+  background:linear-gradient(#f9f6ee,#e8dcc3);
+  display:flex;justify-content:center;align-items:center;
+  min-height:100vh;text-align:center;color:#203228;
+}
+main{
+  background:rgba(255,249,240,.95);
+  padding:24px 30px;border-radius:18px;
+  box-shadow:0 6px 16px rgba(0,0,0,.15);
+  width:90%;max-width:600px;
+}
+h1{ color:#2f6f4f;font-size:22px;margin:0 0 10px; }
+#question{ font-size:20px; line-height:1.7; margin:14px 0; }
+
+button{
+  margin:8px;padding:12px 18px;border:0;border-radius:10px;
+  cursor:pointer;font-size:18px;font-weight:700;
+}
+.b-true{ background:#2d9d62;color:#fff; }
+.b-false{ background:#c85151;color:#fff; }
+
+#feedback{
+  margin-top:12px;padding:12px;border-radius:10px;
+  display:none;background:#fff;border:1px solid #e6dec9;
+  line-height:1.8;text-align:right;
+}
+#feedback .tag{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:999px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+#feedback .ok{ background:#e8f7ef; color:#1f7a4a; border:1px solid #bfe8d0; }
+#feedback .bad{ background:#fdecec; color:#a83333; border:1px solid #f1bcbc; }
+
+#nextBtn{ display:none;background:#2f6f4f;color:#fff; }
+#startBtn{ background:#1f6f8b;color:#fff; }
+#end{ display:none;margin-top:15px; }
+</style>
+</head>
+
+<body>
+<main>
+  <h1>صح أم خطأ – الفأر والجرذ</h1>
+
+  <p id="question">اضغطي "ابدئي" لعرض أول سؤال</p>
+
+  <div>
+    <button class="b-true" id="btnTrue" disabled>صح</button>
+    <button class="b-false" id="btnFalse" disabled>خطأ</button>
+  </div>
+
+  <div id="feedback"></div>
+
+  <button id="nextBtn">التالي ↻</button>
+  <button id="startBtn">ابدئي ▶</button>
+
+  <div id="end">
+    <h3>انتهت اللعبة 🎉</h3>
+    <p>نتيجتك: <span id="score"></span> من 4</p>
+    <button onclick="location.reload()">إعادة</button>
+  </div>
+</main>
+
+<script>
+const questions = [
+  {
+    q: "ذيل الفأر طويل، وغالبًا يكون خاليًا من الشعر.",
+    a: false,
+    ex: "ذيل الفأر طويل، لكنه رفيع ضعيف، (ومشعّر) ."
+  },
+  {
+    q: "القوارض ذات آذان كبيرة خالية من الشعر.",
+    a: true,
+    ex: "صح؛ كثير من القوارض تمتلك آذانًا كبيرة وقليلة الشعر."
+  },
+  {
+    q: "أنف الجرذ مثلث.",
+    a: false,
+    ex: "خطأ؛ أنف الفأر هو المثلث مع شعيرات طويلة، وليس الجرذ."
+  },
+  {
+    q: "القوارض قادرة على التسلق والحفر وحتى السباحة.",
+    a: true,
+    ex: "صح؛ العديد من القوارض تمتلك قدرات حركية متنوعة تسلعدها على التكيف."
+  }
+];
+
+let index = -1;
+let score = 0;
+
+const qEl = document.getElementById("question");
+const fb = document.getElementById("feedback");
+const tBtn = document.getElementById("btnTrue");
+const fBtn = document.getElementById("btnFalse");
+const nextBtn = document.getElementById("nextBtn");
+const startBtn = document.getElementById("startBtn");
+const endBox = document.getElementById("end");
+
+function startGame(){
+  startBtn.style.display = "none";
+  showQuestion();
+}
+
+function showQuestion(){
+  index++;
+  if(index >= questions.length){ endGame(); return; }
+
+  const cur = questions[index];
+  qEl.textContent = cur.q;
+  fb.style.display = "none";
+  fb.innerHTML = "";
+  tBtn.disabled = fBtn.disabled = false;
+  nextBtn.style.display = "none";
+}
+
+function check(ans){
+  const cur = questions[index];
+  const correct = (ans === cur.a);
+
+  // ✅ هنا التغيير: عنوان ثابت حسب إجابة اللاعب
+  const title = correct
+    ? `<div class="tag ok">إجابة صحيحة ✅</div>`
+    : `<div class="tag bad">إجابة خاطئة ❌</div>`;
+
+  fb.style.display = "block";
+  fb.innerHTML = `${title}<div>${cur.ex}</div>`;
+
+  if(correct) score++;
+
+  tBtn.disabled = fBtn.disabled = true;
+  nextBtn.style.display = "inline-block";
+}
+
+function endGame(){
+  qEl.textContent = "أحسنتِ! انتهت الأسئلة.";
+  tBtn.style.display = fBtn.style.display = nextBtn.style.display = startBtn.style.display = "none";
+  fb.style.display = "none";
+  endBox.style.display = "block";
+  document.getElementById("score").textContent = score;
+}
+
+tBtn.onclick = () => check(true);
+fBtn.onclick = () => check(false);
+nextBtn.onclick = showQuestion;
+startBtn.onclick = startGame;
+</script>
+</body>
+</html>
